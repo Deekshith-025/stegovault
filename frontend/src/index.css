@@ -1,0 +1,77 @@
+/* FILE: frontend/src/index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #0a0a0f;
+    color: #e2e8f0;
+  }
+}
+
+@layer components {
+  .glass {
+    background: rgba(14, 14, 26, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(56, 189, 248, 0.1);
+  }
+
+  .glass-hover:hover {
+    border-color: rgba(56, 189, 248, 0.3);
+    background: rgba(14, 14, 26, 0.85);
+  }
+
+  .btn-primary {
+    @apply bg-cipher-600 hover:bg-cipher-500 text-white font-display font-semibold
+           px-6 py-2.5 rounded-lg transition-all duration-200 flex items-center gap-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply border border-cipher-600/30 hover:border-cipher-400 text-cipher-400
+           hover:text-cipher-300 font-display font-medium px-6 py-2.5 rounded-lg
+           transition-all duration-200 flex items-center gap-2;
+  }
+
+  .input-field {
+    @apply w-full bg-ink-800 border border-white/10 rounded-lg px-4 py-2.5
+           text-white placeholder-white/30 font-mono text-sm
+           focus:outline-none focus:border-cipher-500 focus:ring-1 focus:ring-cipher-500/30
+           transition-all duration-200;
+  }
+
+  .label {
+    @apply block text-xs font-display font-medium text-white/50 uppercase tracking-wider mb-1.5;
+  }
+
+  .card {
+    @apply glass rounded-2xl p-6 animate-slide-up;
+  }
+
+  .section-title {
+    @apply font-display font-semibold text-2xl text-white mb-1;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium;
+  }
+
+  .badge-success { @apply badge bg-emerald-500/20 text-emerald-400 border border-emerald-500/30; }
+  .badge-error   { @apply badge bg-rose-500/20 text-rose-400 border border-rose-500/30; }
+  .badge-pending { @apply badge bg-amber-400/20 text-amber-400 border border-amber-400/30; }
+  .badge-info    { @apply badge bg-cipher-500/20 text-cipher-400 border border-cipher-500/30; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0f0f1a; }
+::-webkit-scrollbar-thumb { background: #1e1e35; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+/* Number input */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }

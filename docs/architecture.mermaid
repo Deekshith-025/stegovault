@@ -1,0 +1,93 @@
+%% FILE: docs/architecture.mermaid
+graph TB
+  subgraph Client["🖥️ React Frontend (Vite + Tailwind)"]
+    direction LR
+    Login["Login / Register"]
+    Encode["Encode Page"]
+    Decode["Decode Page"]
+    History["History Page"]
+    Metrics["Metrics Dashboard"]
+    AuthCtx["AuthContext (JWT)"]
+    APIClient["Axios API Client"]
+  end
+
+  subgraph API["⚡ FastAPI Backend"]
+    direction TB
+    AuthR["/auth/register + /auth/login"]
+    EncR["/encode  POST"]
+    DecR["/decode  POST"]
+    JobR["/jobs  GET"]
+    DlR["/download/:id  GET"]
+
+    subgraph Core["Core Modules"]
+      Crypto["crypto.py\nAES-256-GCM\nPBKDF2 key derive"]
+      Stego["steganography.py\nLSB Embed / Extract\nPayload header parser"]
+      ImgM["image_metrics.py\nPSNR · MSE\nHistograms"]
+    end
+
+    subgraph Utils["Utils"]
+      Storage["storage.py\nUUID-named files"]
+      Audit["audit.py\nAudit logger"]
+    end
+  end
+
+  subgraph DB["🗄️ MySQL (SQLAlchemy + Alembic)"]
+    direction LR
+    Users["users"]
+    Jobs["jobs"]
+    Artifacts["artifacts"]
+    MetricsT["metrics"]
+    AuditLogs["audit_logs"]
+  end
+
+  subgraph FS["📁 File Storage"]
+    Uploads["storage/uploads/"]
+    Outputs["storage/outputs/"]
+  end
+
+  Login --> AuthCtx
+  AuthCtx --> APIClient
+  Encode --> APIClient
+  Decode --> APIClient
+  History --> APIClient
+  Metrics --> APIClient
+
+  APIClient -->|"Bearer JWT"| AuthR
+  APIClient -->|"multipart/form-data"| EncR
+  APIClient -->|"multipart/form-data"| DecR
+  APIClient --> JobR
+  APIClient --> DlR
+
+  EncR --> Crypto
+  EncR --> Stego
+  EncR --> ImgM
+  EncR --> Storage
+  EncR --> Audit
+
+  DecR --> Stego
+  DecR --> Crypto
+  DecR --> Storage
+  DecR --> Audit
+
+  AuthR --> Audit
+
+  Crypto -->|"AES-256-GCM blob"| Stego
+  Stego -->|"stego PNG bytes"| Storage
+
+  Storage --> FS
+  Audit --> AuditLogs
+
+  EncR --> Jobs
+  EncR --> Artifacts
+  EncR --> MetricsT
+  DecR --> Jobs
+  DecR --> Artifacts
+  AuthR --> Users
+  Jobs --> Users
+
+  style Client fill:#0f0f1a,stroke:#38bdf8,color:#e2e8f0
+  style API fill:#0f0f1a,stroke:#10b981,color:#e2e8f0
+  style DB fill:#0f0f1a,stroke:#6ee7f7,color:#e2e8f0
+  style FS fill:#0f0f1a,stroke:#fbbf24,color:#e2e8f0
+  style Core fill:#16162a,stroke:#38bdf8,color:#e2e8f0
+  style Utils fill:#16162a,stroke:#38bdf8,color:#e2e8f0
